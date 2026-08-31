@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mpho Mofokeng | Systems Facilitator & Sounding Board</title>
+    
+    <!-- Bespoke Editorial Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#EAE8E3',
+                        ink: '#111111',
+                        graphite: '#4A4A4A',
+                        accent: '#9A3B26' /* Deep, raw rust/clay red */
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #EAE8E3;
+            color: #111111;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Organic Paper Texture (Body) */
+        .texture-paper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Matte Dark Cardstock Texture */
+        .texture-ink {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.15;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilterDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilterDark)'/%3E%3C/svg%3E");
+        }
+
+        .border-ink {
+            border-color: #111111;
+        }
+
+        /* --- 1:1 SCROLL LOCKED MECHANICS --- */
+        .scroll-item {
+            --bg-op: 0;
+            --text-inv: 0;
+            --row-op: 1;
+            
+            background-color: color-mix(in srgb, #111111 calc(var(--bg-op) * 100%), transparent);
+            opacity: var(--row-op);
+            color: color-mix(in srgb, #EAE8E3 calc(var(--text-inv) * 100%), #111111);
+            
+            border-radius: 8px;
+            will-change: opacity, background-color;
+            transition: none; 
+        }
+
+        .scroll-item:hover {
+            --bg-op: 1 !important;
+            --text-inv: 1 !important;
+            --row-op: 1 !important;
+            transition: all 0.3s ease-out;
+        }
+
+        .scroll-item .text-ink {
+            color: color-mix(in srgb, #EAE8E3 calc(var(--text-inv) * 100%), #111111);
+        }
+
+        .scroll-item .text-graphite {
+            color: color-mix(in srgb, #A0A0A0 calc(var(--text-inv) * 100%), #4A4A4A);
+        }
+
+        .scroll-item .row-number {
+            color: color-mix(in srgb, #9A3B26 calc(var(--text-inv) * 100%), #111111);
+        }
+
+        .scroll-item .hover-reveal {
+            opacity: var(--bg-op);
+            transform: translateX(calc((1 - var(--bg-op)) * -15px));
+        }
+
+        /* Nav Links */
+        .editorial-link-light {
+            position: relative;
+            display: inline-block;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            padding-bottom: 2px;
+            color: rgba(234, 232, 227, 0.7);
+            transition: color 0.3s ease;
+        }
+        .editorial-link-light:hover { color: #EAE8E3; }
+        .editorial-link-light::after {
+            content: ''; position: absolute; width: 100%; transform: scaleX(0); height: 1px; bottom: 0; left: 0; background-color: currentColor; transform-origin: bottom right; transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .editorial-link-light:hover::after, .editorial-link-light.active::after { transform: scaleX(1); transform-origin: bottom left; }
+
+        .editorial-link-dark {
+            position: relative; display: inline-block; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; padding-bottom: 2px; color: #111111; font-weight: 500;
+        }
+        .editorial-link-dark::after {
+            content: ''; position: absolute; width: 100%; transform: scaleX(0); height: 1px; bottom: 0; left: 0; background-color: currentColor; transform-origin: bottom right; transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .editorial-link-dark:hover::after, .editorial-link-dark.active::after { transform: scaleX(1); transform-origin: bottom left; }
+
+        input:focus, textarea:focus { outline: none; border-color: #111111; box-shadow: none; }
+    </style>
+</head>
+<body class="font-sans min-h-screen selection:bg-ink selection:text-paper">
+
+    <div class="texture-paper"></div>
+
+    <!-- Header Panel -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-ink text-paper px-6 py-5 shadow-2xl">
+        <div class="texture-ink"></div>
+        <div class="w-full flex justify-between items-end relative z-10 max-w-[1600px] mx-auto">
+            <div>
+                <h1 class="font-serif text-3xl leading-none tracking-tight">Mpho Mofokeng</h1>
+                <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-paper/50 mt-2">Polymath Catalyst &amp; Sounding Board</p>
+            </div>
+            
+            <nav class="hidden md:flex space-x-12">
+                <a href="#the-truth" class="editorial-link-light">The Profile</a>
+                <a href="#framework" class="editorial-link-light">The Diagnostic</a>
+                <a href="#index" class="editorial-link-light">Proof Index</a>
+                <a href="#chat" class="editorial-link-light">Let's Chat</a>
+            </nav>
+
+            <button onclick="toggleModal()" class="bg-accent text-paper px-6 py-3 font-mono text-[10px] uppercase tracking-widest hover:bg-paper hover:text-ink transition-colors duration-300">
+                Let's have a chat
+            </button>
+        </div>
+    </header>
+
+    <main class="pt-40 pb-24 px-6 md:px-12 w-full max-w-[1600px] mx-auto relative z-10 space-y-32">
+
+        <!-- The Profile -->
+        <section id="the-truth" class="min-h-[65vh] flex flex-col justify-center border-b border-ink pb-16 scroll-mt-40">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+                <div class="md:col-span-8">
+                    <p class="font-mono text-[10px] uppercase tracking-widest text-accent mb-6">The Resume &amp; Manifesto</p>
+                    <h2 class="font-serif text-5xl md:text-[6.5rem] leading-[0.95] tracking-tighter">
+                        I untangle <br>
+                        <span class="italic text-graphite">complex systems.</span>
+                    </h2>
+                </div>
+                <div class="md:col-span-4 space-y-6 md:pb-4">
+                    <p class="text-sm md:text-base font-light leading-relaxed text-ink font-sans">
+                        I am a polymath, an architectural thinker, and a strategic sounding board. 
+                        I bridge the gap between abstract vision and physical execution—whether that means resolving hardware feasibility, decoupling software pipelines via UML, or scaling property portfolios. 
+                    </p>
+                    <p class="text-sm font-light leading-relaxed text-ink font-sans">
+                        When high-performing leaders hit a deadlock, I provide the structural architecture and objective friction required for them to reach their own breakthrough.
+                    </p>
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-graphite flex flex-col space-y-1 pt-4 border-t border-ink/20">
+                        <span>Based in United Kingdom (Skilled Worker Visa)</span>
+                        <span>Available globally for Strategic &amp; Advisory Roles</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Ethos -->
+        <section class="border-b border-ink pb-24">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                <div class="md:col-span-4">
+                    <h3 class="font-serif text-4xl tracking-tight">The Distinction</h3>
+                    <p class="font-mono text-[10px] uppercase tracking-widest text-graphite mt-4 max-w-xs leading-relaxed">
+                        Why high-calibre teams require a Catalyst, not a Consultant.
+                    </p>
+                </div>
+                
+                <div class="md:col-span-8 space-y-8 text-lg font-light leading-relaxed">
+                    <p>
+                        A consultant sells pre-packaged templates and industry trivia, establishing operational dependency. A sounding board facilitates clarity, stripping away cognitive fatigue so you retain complete ownership of the solution.
+                    </p>
+                    <p>
+                        My career has been defined by absorbing high-pressure environments and neutralising chaos. I do not need to be an expert in the minutiae of your specific daily operations to diagnose the flaw in your system. You bring the deep domain context; I bring the polymathic meta-structure.
+                    </p>
+                    <p>
+                        By applying structural logic across disparate fields—bringing engineering precision to hospitality, or architectural design principles to digital workflows—I expose the blind spots that specialists inevitably miss.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- The 3 Questions (Scroll-Locked Experience) -->
+        <section id="framework" class="pb-24 border-b border-ink scroll-mt-40">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                <div class="md:col-span-4">
+                    <h3 class="font-serif text-4xl tracking-tight">The Diagnostic</h3>
+                    <p class="font-mono text-[10px] uppercase tracking-widest text-graphite mt-4 max-w-xs leading-relaxed">
+                        No matter the domain—a tangled codebase, a flawed architectural draft, or an executive agenda—every session opens with three structural inquiries.
+                    </p>
+                </div>
+                
+                <div class="md:col-span-8">
+                    <ul class="border-t border-ink">
+                        <li class="scroll-item py-10 px-6 md:px-8 border-b border-ink grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            <div class="md:col-span-2 font-serif text-3xl italic text-graphite">01.</div>
+                            <div class="md:col-span-10 space-y-3">
+                                <h4 class="font-serif text-3xl text-ink tracking-tight">"What is the aim?"</h4>
+                                <p class="text-sm font-light text-ink max-w-xl leading-relaxed">
+                                    This separates what you are currently occupied with from where the system actually needs to go, cutting instantly through immediate operational noise and firefighting.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="scroll-item py-10 px-6 md:px-8 border-b border-ink grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            <div class="md:col-span-2 font-serif text-3xl italic text-graphite">02.</div>
+                            <div class="md:col-span-10 space-y-3">
+                                <h4 class="font-serif text-3xl text-ink tracking-tight">"What is the current response or feel?"</h4>
+                                <p class="text-sm font-light text-ink max-w-xl leading-relaxed">
+                                    This maps the live feedback loops. How is the market, the tenant, the user, or the software architecture behaving? We locate the hidden friction or intuitive resistance.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="scroll-item py-10 px-6 md:px-8 border-b border-ink grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            <div class="md:col-span-2 font-serif text-3xl italic text-graphite">03.</div>
+                            <div class="md:col-span-10 space-y-3">
+                                <h4 class="font-serif text-3xl text-ink tracking-tight">"Can I watch as you work?"</h4>
+                                <p class="text-sm font-light text-ink max-w-xl leading-relaxed">
+                                    The ultimate shortcut to truth. By observing live workflows—drafting, coding, spatial management, or team dynamics—I identify the structural deadlocks you have become blind to.
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Proof Index (Scroll-Locked Experience) -->
+        <section id="index" class="pb-24 border-b border-ink scroll-mt-40">
+            <div class="flex flex-col md:flex-row md:justify-between items-end mb-12 gap-6">
+                <div>
+                    <h3 class="font-serif text-4xl tracking-tight">The Proof Index</h3>
+                    <p class="font-mono text-[10px] uppercase tracking-widest text-graphite mt-4 max-w-xs leading-relaxed">
+                        A curated record of systemic interventions across disparate industries.
+                    </p>
+                </div>
+                <div class="flex space-x-4 md:space-x-6 overflow-x-auto pb-2 w-full md:w-auto">
+                    <button onclick="filterIndex('all')" class="editorial-link-dark active index-filter whitespace-nowrap">All</button>
+                    <button onclick="filterIndex('property')" class="editorial-link-dark index-filter text-graphite whitespace-nowrap">Property Operations</button>
+                    <button onclick="filterIndex('hardware')" class="editorial-link-dark index-filter text-graphite whitespace-nowrap">Hardware &amp; R&amp;D</button>
+                    <button onclick="filterIndex('software')" class="editorial-link-dark index-filter text-graphite whitespace-nowrap">Software Architecture</button>
+                    <button onclick="filterIndex('executive')" class="editorial-link-dark index-filter text-graphite whitespace-nowrap">Executive &amp; Creative</button>
+                </div>
+            </div>
+
+            <!-- The Index Table -->
+            <div class="w-full border-t border-ink text-sm font-light" id="index-container">
+                <!-- Javascript will inject scroll-responsive rows here -->
+            </div>
+        </section>
+
+        <!-- Let's Chat (Replaces Booking Tiers) -->
+        <section id="chat" class="pb-24 scroll-mt-40">
+            <div class="bg-ink text-paper p-10 md:p-20 relative overflow-hidden flex flex-col items-center text-center">
+                <div class="texture-ink"></div>
+                
+                <div class="relative z-10 max-w-3xl space-y-8">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-accent mb-4">Direct Access</div>
+                    <h2 class="font-serif text-5xl md:text-6xl tracking-tight leading-none">Let's have a chat.</h2>
+                    
+                    <p class="text-lg md:text-xl font-light text-paper/80 leading-relaxed font-sans max-w-2xl mx-auto">
+                        Whether you are facing an immediate structural bottleneck, seeking a sounding board for an upcoming pivot, or looking for a cross-functional systems leader to untangle your operations—I am always open to a conversation.
+                    </p>
+                    
+                    <div class="pt-8 border-t border-paper/10">
+                        <button onclick="toggleModal()" class="editorial-link-light text-paper text-sm">
+                            Initiate Dialogue [↗]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-ink py-8 px-6 flex justify-between items-center text-[9px] font-mono uppercase tracking-widest relative z-10 bg-paper">
+        <span>© 2026 Mpho Mofokeng</span>
+        <span>Polymath Catalyst</span>
+    </footer>
+
+    <!-- Full-Screen Minimalist Chat Modal -->
+    <div id="contact-modal" class="fixed inset-0 bg-paper z-50 hidden flex-col transition-opacity duration-300 opacity-0">
+        <div class="texture-paper"></div>
+        <div class="px-6 py-5 border-b border-ink flex justify-between items-center relative z-10">
+            <span class="font-serif text-2xl tracking-tight">Let's have a chat</span>
+            <button onclick="toggleModal()" class="font-mono text-[10px] uppercase tracking-widest editorial-link-dark">Close [X]</button>
+        </div>
+        
+        <div class="flex-grow flex items-center justify-center p-6 relative z-10 overflow-y-auto">
+            <form onsubmit="handleInquirySubmit(event)" class="w-full max-w-2xl space-y-8 md:space-y-12 my-auto">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                    <div>
+                        <label class="font-mono text-[9px] uppercase tracking-widest text-graphite block mb-2 md:mb-4">Name / Organisation</label>
+                        <input type="text" id="inquiry-name" required class="w-full bg-transparent border-b border-ink pb-2 text-lg md:text-xl font-serif text-ink focus:outline-none rounded-none">
+                    </div>
+                    <div>
+                        <label class="font-mono text-[9px] uppercase tracking-widest text-graphite block mb-2 md:mb-4">Email Address</label>
+                        <input type="email" id="inquiry-email" required class="w-full bg-transparent border-b border-ink pb-2 text-lg md:text-xl font-serif text-ink focus:outline-none rounded-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-mono text-[9px] uppercase tracking-widest text-graphite block mb-2 md:mb-4">Context / Current Bottleneck</label>
+                    <textarea id="inquiry-message" required rows="4" class="w-full bg-transparent border-b border-ink pb-2 text-base md:text-lg font-light leading-relaxed text-ink focus:outline-none resize-none rounded-none" placeholder="Briefly describe the challenge, system, or structural friction you wish to discuss..."></textarea>
+                </div>
+
+                <div class="pt-4 md:pt-8">
+                    <button type="submit" class="font-serif text-2xl md:text-3xl italic tracking-tight hover:text-accent transition-colors">
+                        Send Message &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Interactive JS -->
+    <script>
+        const indexData = [
+            { 
+                id: '01',
+                title: 'HMO Asset Life Cycle Architecture', 
+                category: 'property', 
+                context: 'Guided an overwhelmed 6-unit portfolio operator from reactive maintenance chaos into a predictive asset life cycle model.', 
+                impact: 'Eliminated 80% of emergency call-outs' 
+            },
+            { 
+                id: '02',
+                title: 'Optical Duty-Cycle Synchronisation', 
+                category: 'hardware', 
+                context: 'Resolved mechanical barrel thermal deflection in an optical sensing prototype by replacing continuous LED illumination with 2ms pulsed sync.', 
+                impact: 'Zero tooling delay; >80% heat reduction' 
+            },
+            { 
+                id: '03',
+                title: 'Decoupled Asynchronous Pipeline', 
+                category: 'software', 
+                context: 'Deconstructed a distributed locking deadlock across 12 microservices, isolating computational execution from synchronous coordination.', 
+                impact: 'Latency dropped from 4s to sub-100ms' 
+            },
+            { 
+                id: '04',
+                title: 'Executive Roadmap Realignment', 
+                category: 'executive', 
+                context: 'De-escalated a leadership civil war by reframing 3 bespoke enterprise requests into a single standard Q3 Extensibility Layer.', 
+                impact: 'Secured £3.2M ARR with zero code forks' 
+            },
+            { 
+                id: '05',
+                title: 'Experiential Constraint Framework', 
+                category: 'executive', 
+                context: 'Halted 6 months of aesthetic dilution on a £2.4M venue fit-out by establishing a structured negative-constraint presentation.', 
+                impact: 'Preserved core concept & met deadline' 
+            },
+            { 
+                id: '06',
+                title: 'Visual Dependency Decomposition', 
+                category: 'software', 
+                context: 'Decomposed cross-functional dependencies across fragmented engineering and business pipelines using clear architectural diagrams (UML).', 
+                impact: 'Eliminated cross-team ambiguity' 
+            }
+        ];
+
+        // --- THE 5-STAGE CONTINUOUS SCROLL MATH ---
+        function handleScroll() {
+            const viewportCenter = window.innerHeight / 2;
+            const maxDist = window.innerHeight * 0.5;
+
+            document.querySelectorAll('.scroll-item').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const elCenter = rect.top + rect.height / 2;
+                const dist = Math.abs(viewportCenter - elCenter);
+                
+                let n = Math.min(dist / maxDist, 1);
+                
+                let bgOpacity = 0;
+                let textInvert = 0;
+                let rowOpacity = 1;
+
+                if (n < 0.15) {
+                    bgOpacity = 1; textInvert = 1; rowOpacity = 1;
+                } else if (n < 0.35) {
+                    let localN = (n - 0.15) / 0.2; 
+                    bgOpacity = 1 - localN;
+                    textInvert = 1 - localN;
+                    rowOpacity = 1 - (localN * 0.7);
+                } else if (n < 0.6) {
+                    bgOpacity = 0; textInvert = 0; rowOpacity = 0.3;
+                } else if (n < 0.85) {
+                    let localN = (n - 0.6) / 0.25; 
+                    bgOpacity = 0; textInvert = 0;
+                    rowOpacity = 0.3 + (localN * 0.7);
+                } else {
+                    bgOpacity = 0; textInvert = 0; rowOpacity = 1;
+                }
+
+                el.style.setProperty('--bg-op', bgOpacity);
+                el.style.setProperty('--text-inv', textInvert);
+                el.style.setProperty('--row-op', rowOpacity);
+            });
+        }
+
+        function renderIndex(filter = 'all') {
+            const container = document.getElementById('index-container');
+            const filtered = filter === 'all' ? indexData : indexData.filter(item => item.category === filter);
+
+            container.innerHTML = filtered.map(item => `
+                <div class="scroll-item border-b border-ink py-10 px-6 md:px-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center cursor-default group relative z-10">
+                    <div class="row-number hidden md:block md:col-span-1 font-mono text-[10px]">${item.id}</div>
+                    <div class="text-ink md:col-span-3 font-serif text-2xl tracking-tight leading-tight">${item.title}</div>
+                    <div class="text-graphite md:col-span-4 pr-0 md:pr-8 leading-relaxed">${item.context}</div>
+                    
+                    <div class="hover-reveal md:col-span-4 flex items-center gap-3 md:gap-4 text-accent font-serif italic text-lg md:text-xl pt-2 md:pt-0">
+                        <span class="font-mono text-[9px] not-italic uppercase tracking-widest text-ink">Result:</span> 
+                        ${item.impact}
+                    </div>
+                </div>
+            `).join('');
+
+            requestAnimationFrame(handleScroll);
+        }
+
+        function filterIndex(cat) {
+            document.querySelectorAll('.index-filter').forEach(btn => {
+                btn.classList.remove('active', 'text-ink');
+                btn.classList.add('text-graphite');
+            });
+            event.target.classList.add('active');
+            event.target.classList.remove('text-graphite');
+            renderIndex(cat);
+        }
+
+        function toggleModal() {
+            const modal = document.getElementById('contact-modal');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => modal.classList.remove('opacity-0'), 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }, 300);
+            }
+        }
+
+        function handleInquirySubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('inquiry-name').value;
+            const email = document.getElementById('inquiry-email').value;
+            const msg = document.getElementById('inquiry-message').value;
+
+            const subject = encodeURIComponent(`Strategic Dialogue - ${name}`);
+            const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nContext:\n${msg}`);
+
+            toggleModal();
+            window.location.href = `mailto:hello@mphomofokeng.com?subject=${subject}&body=${body}`;
+        }
+
+        window.addEventListener('scroll', () => requestAnimationFrame(handleScroll), { passive: true });
+        
+        window.onload = function() {
+            renderIndex();
+        };
+    </script>
+</body>
+</html>
